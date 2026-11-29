@@ -2,15 +2,17 @@
 #
 # Builds a latexdiff PDF of src/ between two git revisions.
 #
-# Usage:
-#   scripts/diff.sh [BASE] [HEAD] [OUT_PDF]
+# Usage (run from a Tectonic workspace, i.e. the directory with Tectonic.toml;):
+#   scripts/diff.sh [BASE] [HEAD]
+#   ../scripts/diff.sh [BASE] [HEAD]               (from a nested workspace)
 #
 # BASE     any git ref or sha. The diff starts at merge-base(BASE, HEAD), so
 #          for a rebased branch you only see the branch's own work.
 #          Default: origin/master, else master.
 # HEAD     any git ref or sha. When omitted, your working tree is used, so
 #          uncommitted and untracked changes are included.
-# OUT_PDF  Default: build/diff/diff-<base>-<head>.pdf
+# Output   build/diff/<output>-diff-<base>-<head>.pdf, where <output> is the
+#          [[output]] name from Tectonic.toml
 #
 # Exits 0 without output when no .tex file in src/ has a meaningful change.
 # The generated diff .tex is kept in build/diff/last-diff.tex for debugging.
@@ -23,11 +25,11 @@
 set -euo pipefail
 
 usage() {
-    sed -n '3,21p' "$0" | sed 's/^# \{0,1\}//' >&2
+    sed -n '3,24p' "$0" | sed 's/^# \{0,1\}//' >&2
     exit 1
 }
 
-[[ $# -le 3 && ${1:-} != -h && ${1:-} != --help ]] || usage
+[[ $# -le 2 && ${1:-} != -h && ${1:-} != --help ]] || usage
 
 for tool in git latexdiff tectonic biber; do
     command -v "$tool" >/dev/null 2>&1 || {
@@ -36,8 +38,11 @@ for tool in git latexdiff tectonic biber; do
     }
 done
 
-root=$(git rev-parse --show-toplevel)
-cd "$root"
+[[ -f Tectonic.toml ]] || {
+    echo "ERROR: run from a Tectonic workspace (a directory with Tectonic.toml)" >&2
+    exit 1
+}
+pdf_name=$(bash "$(dirname "${BASH_SOURCE[0]}")/output-name.sh")
 
 base_arg=${1:-}
 head_arg=${2:-}
@@ -69,8 +74,7 @@ else
     head_name="worktree"
 fi
 
-out=${3:-build/diff/diff-${base_sha:0:7}-$head_name.pdf}
-[[ $out = /* ]] || out=$root/$out
+out=build/diff/$pdf_name-diff-${base_sha:0:7}-$head_name.pdf
 
 echo "==> Diffing ${base_sha:0:7}..$head_label"
 
@@ -106,8 +110,8 @@ echo "==> Running latexdiff"
 latexdiff --flatten "$work/old/src/index.tex" "$work/new/src/index.tex" \
     >"$work/diff.tex"
 
-mkdir -p "$(dirname "$out")" "$root/build/diff"
-cp "$work/diff.tex" "$root/build/diff/last-diff.tex"
+mkdir -p build/diff
+cp "$work/diff.tex" build/diff/last-diff.tex
 
 # Compile inside the new tree so figures, refs.bib and Tectonic.toml are found.
 cp "$work/diff.tex" "$work/new/src/index.tex"
@@ -115,6 +119,6 @@ cp "$work/diff.tex" "$work/new/src/index.tex"
 echo "==> Building diff PDF"
 (cd "$work/new" && tectonic -X build)
 
-cp "$work/new/build/default/default.pdf" "$out"
+cp "$work/new/build/$pdf_name/$pdf_name.pdf" "$out"
 
-echo "==> Wrote ${out#"$root"/}"
+echo "==> Wrote $out"
