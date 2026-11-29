@@ -1,0 +1,13 @@
+#:schema https://badness.dev/badness.schema.json
+
+extend = "../badness.toml"
+
+# Where the compiler leaves its artifacts, and which file it ran on. Read by the
+# language server only: `.aux` for label/section numbers, the PDF for forward
+# search. Paths are relative to the root document's directory (`root` itself is
+# relative to this file).
+[build]
+aux-dir = "../build/thesis"
+pdf-dir = "../build/thesis"
+pdf-filename = "thesis"
+root = "src/index.tex"

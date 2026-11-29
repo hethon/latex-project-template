@@ -1,7 +1,6 @@
 {
-  "latex-workshop.latex.outDir": "%WORKSPACE_FOLDER%/build/default",
-  "latex-workshop.latex.auxDir": "%OUTDIR%",
-  "latex-workshop.latex.jobname": "default",
+  "latex-workshop.latex.outDir": "../build/%DOCFILE%",
+  "latex-workshop.latex.auxDir": "../build/%DOCFILE%",
   "latex-workshop.latex.recipe.default": "tectonic",
   "latex-workshop.latex.recipes": [
     {

@@ -2,7 +2,7 @@
 #
 # Builds a latexdiff PDF of src/ between two git revisions.
 #
-# Usage (run from a Tectonic workspace, i.e. the directory with Tectonic.toml;):
+# Usage (run from a Tectonic workspace, i.e. the directory with Tectonic.toml):
 #   scripts/diff.sh [BASE] [HEAD]
 #   ../scripts/diff.sh [BASE] [HEAD]               (from a nested workspace)
 #
@@ -107,14 +107,14 @@ fi
 echo "==> Running latexdiff"
 # --flatten inlines \input/\include on both sides, each resolved relative to
 # its own file, so old and new subfiles are never mixed up.
-latexdiff --flatten "$work/old/src/index.tex" "$work/new/src/index.tex" \
+latexdiff --flatten "$work/old/src/$pdf_name.tex" "$work/new/src/$pdf_name.tex" \
     >"$work/diff.tex"
 
 mkdir -p build/diff
 cp "$work/diff.tex" build/diff/last-diff.tex
 
 # Compile inside the new tree so figures, refs.bib and Tectonic.toml are found.
-cp "$work/diff.tex" "$work/new/src/index.tex"
+cp "$work/diff.tex" "$work/new/src/$pdf_name.tex"
 
 echo "==> Building diff PDF"
 (cd "$work/new" && tectonic -X build)

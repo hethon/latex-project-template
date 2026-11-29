@@ -3,10 +3,10 @@ name = "latex-project-template"
 bundle = "https://data1b.fullyjustified.net/tlextras-2022.0r0.tar"
 
 [[output]]
-name = "default"
+name = "thesis"
 type = "pdf"
 inputs = [
-    "index.tex",
+    "thesis.tex",
 ]
 synctex = true
 shell_escape = false

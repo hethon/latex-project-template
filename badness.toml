@@ -1,3 +1,5 @@
+#:schema https://badness.dev/badness.schema.json
+
 # badness configuration. All keys are optional; values are defaults or examples.
 
 # Inherit settings from another config; relative paths use this file's directory.
@@ -28,13 +30,3 @@ extend-select = [
     "dash-length",
 ]  # adds rules to select or the defaults
 # ignore = []         # rules to disable, including extend-select
-
-# Where the compiler leaves its artifacts, and which file it ran on. Read by the
-# language server only: `.aux` for label/section numbers, the PDF for forward
-# search. Paths are relative to the root document's directory (`root` itself is
-# relative to this file).
-[build]
-aux-dir = "../build/default"
-pdf-dir = "../build/default"
-pdf-filename = "default"
-root = "src/index.tex"
