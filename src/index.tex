@@ -1,5 +1,4 @@
 \documentclass{article}
-\usepackage{booktabs}
 \usepackage[backend=biber,style=authoryear]{biblatex}
 \usepackage{hyperref}
 
@@ -15,30 +14,8 @@
 
 \maketitle
 
-\section{Tables}
-
-Table~\ref{tab:standard_table} uses \texttt{booktabs} rules.
-
-\begin{table}[ht]
-  \centering
-  \caption{Standard Grid Table Example}
-  \label{tab:standard_table}
-  \begin{tabular}{lcr}
-    \toprule
-    \textbf{Item} & \textbf{Category} & \textbf{Price} \\
-    \midrule
-    Apples        &       Fruit       &         \$1.50 \\
-    Broccoli      &     Vegetable     &         \$2.20 \\
-    Milk          &       Dairy       &         \$3.10 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\section{Citations}
-
-Typesetting fundamentals are covered by \textcite{knuth1984}, and document
-structure by \textcite{lamport1994}. See also the companion
-volume~\parencite{goossens1994}.
+\input{sections/introduction}
+\input{sections/background}
 
 \printbibliography
 
