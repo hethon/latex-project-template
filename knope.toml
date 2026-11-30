@@ -10,7 +10,7 @@ changelog = "thesis/CHANGELOG.md"
 # (===
 [[workflows]]
 name = "document-change"
-help_text = "Document a changes for the next version"
+help_text = "Document a change for the next version."
 
 [[workflows.steps]]
 type = "Command"
@@ -47,7 +47,7 @@ command = """\
 # (===
 [[workflows]]
 name = "tag"
-help_text = "Mark the current package version in Git history"
+help_text = "Tag the current version in Git. Run it after committing the version bump, otherwise it tags the previous commit."
 
 [[workflows.steps]]
 type = "Release"
