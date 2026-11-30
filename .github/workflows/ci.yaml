@@ -16,10 +16,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # hooks with `language: system` (e.g. knope --validate) need these tools
+      - name: Install tools
+        run: |
+          ./setup.sh --bin-dir "$PWD/tools"
+          echo "$PWD/tools" >> "$GITHUB_PATH"
+
       - uses: j178/prek-action@44924fe9ef4a6f88253c4b6b1bf11c689d3ce53d # v3.1.0
         with:
-          prek-version: '0.5.9'
-          sha256: '2fee13923018dd517c19dba032ddcae8010cadfb81bc47e742ad5e8981a3f126'
+          prek-version: "0.5.9"
+          sha256: "2fee13923018dd517c19dba032ddcae8010cadfb81bc47e742ad5e8981a3f126"
 
   # Every tracked Tectonic.toml is a workspace; its directory becomes a matrix entry.
   workspaces:
