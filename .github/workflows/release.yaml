@@ -14,6 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # all tags, to find the previous release
+          fetch-depth: 0
 
       # The workspace is the directory of the package's changelog in knope.toml.
       - name: Resolve package
@@ -48,10 +51,15 @@ jobs:
           # e.g. the baseline tag created before the first change file
           [[ -s $RUNNER_TEMP/notes.md ]] || echo "No changelog entry." >"$RUNNER_TEMP/notes.md"
 
+          # previous release of this package (empty for the first one)
+          prev_tag=$(git tag --list "$package/v*" --sort=version:refname |
+            awk -v cur="$GITHUB_REF_NAME" '$0 == cur { print prev; exit } { prev = $0 }')
+
           {
             echo "package=$package"
             echo "version=$version"
             echo "workspace=$(dirname "$changelog")"
+            echo "prev_tag=$prev_tag"
           } >>"$GITHUB_OUTPUT"
 
       - name: Cache Tectonic bundle
@@ -80,18 +88,46 @@ jobs:
           tectonic -X build
           echo "pdf=${{ steps.pkg.outputs.workspace }}/build/$name/$name.pdf" >> "$GITHUB_OUTPUT"
 
+      # Changes since the previous release. Skipped for the first release, and
+      # it must never block the release itself.
+      - name: Build diff PDF
+        id: diff
+        if: steps.pkg.outputs.prev_tag != ''
+        continue-on-error: true
+        working-directory: ${{ steps.pkg.outputs.workspace }}
+        env:
+          PREV_TAG: ${{ steps.pkg.outputs.prev_tag }}
+        run: |
+          "$GITHUB_WORKSPACE/scripts/diff.sh" "$PREV_TAG" "$GITHUB_REF_NAME"
+          shopt -s nullglob
+          files=(build/diff/*-diff-*.pdf)
+          if ((${#files[@]})); then
+            echo "pdf=${{ steps.pkg.outputs.workspace }}/${files[0]}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: ${{ steps.pkg.outputs.package }} ${{ steps.pkg.outputs.version }}
           PDF: ${{ steps.build.outputs.pdf }}
           VERSION: ${{ steps.pkg.outputs.version }}
+          PREV_TAG: ${{ steps.pkg.outputs.prev_tag }}
+          DIFF_PDF: ${{ steps.diff.outputs.pdf }}
         run: |
           # thesis.pdf -> thesis-0.0.1.pdf
-          asset="$RUNNER_TEMP/$(basename "$PDF" .pdf)-$VERSION.pdf"
+          name=$(basename "$PDF" .pdf)
+          asset="$RUNNER_TEMP/$name-$VERSION.pdf"
           cp "$PDF" "$asset"
+          assets=("$asset")
 
-          gh release create "$GITHUB_REF_NAME" "$asset" \
+          # thesis-0.0.2-diff-from-0.0.1.pdf
+          if [[ -n $DIFF_PDF ]]; then
+            diff_asset="$RUNNER_TEMP/$name-$VERSION-diff-from-${PREV_TAG##*/v}.pdf"
+            cp "$DIFF_PDF" "$diff_asset"
+            assets+=("$diff_asset")
+          fi
+
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
             --title "$TITLE" \
             --notes-file "$RUNNER_TEMP/notes.md" \
             --verify-tag
