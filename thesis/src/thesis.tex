@@ -2,11 +2,12 @@
 \usepackage[backend=biber,style=authoryear]{biblatex}
 \usepackage{hyperref}
 
+\usepackage{catchfile}
+\CatchFileDef{\docversion}{../VERSION}{\endlinechar=-1}
+
 \setlength{\emergencystretch}{3em}
 
 \addbibresource{refs.bib}
-
-\newcommand{\docversion}{\input{../VERSION}\unskip}
 
 \title{LaTeX Project Template}
 \author{}
