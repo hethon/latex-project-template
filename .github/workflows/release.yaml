@@ -85,8 +85,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TITLE: ${{ steps.pkg.outputs.package }} ${{ steps.pkg.outputs.version }}
           PDF: ${{ steps.build.outputs.pdf }}
+          VERSION: ${{ steps.pkg.outputs.version }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "$PDF" \
+          # thesis.pdf -> thesis-0.0.1.pdf
+          asset="$RUNNER_TEMP/$(basename "$PDF" .pdf)-$VERSION.pdf"
+          cp "$PDF" "$asset"
+
+          gh release create "$GITHUB_REF_NAME" "$asset" \
             --title "$TITLE" \
             --notes-file "$RUNNER_TEMP/notes.md" \
             --verify-tag
